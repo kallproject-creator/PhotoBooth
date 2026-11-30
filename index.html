@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PhotoBooth Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Pacifico&amp;family=Playfair+Display:wght@400..700&amp;family=Bungee&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;family=Cinzel:wght@400..700&amp;family=Caveat:wght@400..700&amp;family=Orbitron:wght@400..700&amp;family=Dancing+Script:wght@400..700&amp;family=Bangers&amp;family=Archivo+Black&amp;display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;
+--ink:#fff7fb;--mut:#d9c6e6;--pink:#ff6fb5;--cy:#6fe7ff;--yl:#ffd86f}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;background:#1a0b33;overflow-x:hidden}
+/* Background: mesh gradient bergerak + orb melayang */
+.bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(60% 50% at 20% 20%,#ff6fb5aa,transparent),radial-gradient(50% 60% at 85% 25%,#6fe7ffaa,transparent),radial-gradient(60% 60% at 60% 90%,#8a5cffcc,transparent),#1a0b33;background-size:140% 140%;animation:mesh 14s ease-in-out infinite alternate}
+@keyframes mesh{to{background-position:100% 100%;filter:hue-rotate(40deg)}}
+.orb{position:fixed;z-index:-1;border-radius:50%;filter:blur(2px);opacity:.5;animation:fl 12s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translate(40px,-70px) scale(1.2)}}
+.glass{background:rgba(255,255,255,.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 34px rgba(20,0,50,.3);border-radius:20px}
+.btn{position:relative;overflow:hidden;cursor:pointer;font:inherit;font-weight:700;color:var(--ink);padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:transform .25s cubic-bezier(.3,1.8,.5,1),background .2s,box-shadow .2s}
+.btn::after{content:"";position:absolute;top:0;left:-70%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);transition:left .6s}
+.btn:hover::after{left:130%}.btn:hover{background:rgba(255,255,255,.24)}.btn:active{transform:scale(.92)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
+.btn.on{background:linear-gradient(135deg,#ff6fb5cc,#8a5cffcc);box-shadow:0 0 22px #ff6fb5aa,inset 0 1px 0 #fff8}
+.btn.big{padding:14px 22px;font-size:1.05rem;background:linear-gradient(135deg,#ff6fb5dd,#8a5cffdd)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.rip{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff9;transform:translate(-50%,-50%);animation:rp .6s forwards;pointer-events:none}
+@keyframes rp{to{width:260px;height:260px;opacity:0}}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;margin:14px;position:sticky;top:8px;z-index:20}
+.brand{display:flex;gap:10px;align-items:center;font-family:"Pacifico","Fredoka",cursive;font-size:1.5rem;font-weight:400}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+main{max-width:1150px;margin:0 auto;padding:6px 14px 50px}
+.sec{display:none}.sec.on{display:block;animation:in .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(18px) scale(.985)}}
+h2{margin:6px 0 4px;font-size:1.7rem;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center}
+i[data-i]{display:inline-flex;font-style:normal}
+.ico{width:1.25em;height:1.25em;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#snd .ico,#zin .ico,#zout .ico,.tile b .ico{margin:0}.tile b .ico{width:14px;height:14px;vertical-align:-3px}
+.drop i{display:flex;justify-content:center}.drop .ico{width:2.2rem;height:2.2rem;margin:0 0 6px}p.s{margin:0 0 14px;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.fr{padding:10px;cursor:pointer;text-align:center;font-size:.8rem;transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
+.fr:hover{transform:translateY(-6px) rotate(-1.5deg)}.fr:active{transform:scale(.94)}
+.fr.sel{outline:3px solid var(--yl);box-shadow:0 0 26px #ffd86f99}
+.fr canvas{width:100%;height:auto;border-radius:8px;display:block;margin-bottom:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{padding:16px}
+#camBox{position:relative;aspect-ratio:4/3;background:#0006;border-radius:16px;overflow:hidden;display:grid;place-items:center;color:var(--mut);text-align:center;padding:10px}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#camBox.on #vid{display:block}#camBox.on .ph{display:none}
+#vid.mir{transform:scaleX(-1)}
+#cd{position:absolute;font-size:7rem;font-weight:900;text-shadow:0 0 30px #ff6fb5}
+#cd.pop{animation:pop .9s}@keyframes pop{from{transform:scale(2.2);opacity:0}30%{opacity:1}to{transform:scale(.8);opacity:.2}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
+#flash.go{animation:fl2 .5s}@keyframes fl2{from{opacity:.95}to{opacity:0}}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.drop{border:2px dashed #fff8;border-radius:16px;padding:26px;text-align:center;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.tile{aspect-ratio:3/4;border-radius:10px;background:#0004;position:relative;overflow:hidden;display:grid;place-items:center;font-weight:800}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile b{position:absolute;top:3px;right:3px;background:#000a;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;cursor:pointer}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.stage{padding:14px;display:grid;place-items:center}
+#cv{max-width:100%;max-height:76vh;width:auto;height:auto;touch-action:none;border-radius:6px;box-shadow:0 14px 40px #0007;cursor:grab}
+label{display:block;margin:12px 0 4px;font-weight:700;font-size:.9rem}
+input[type=range]{width:100%;accent-color:var(--pink)}
+input[type=text],select{width:100%;padding:10px;border-radius:12px;border:1px solid #fff5;background:#0004;color:var(--ink);font:inherit}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.st{padding:18px}.st .ic svg{width:46px;height:46px;stroke:var(--cy);margin:0;stroke-width:1.7}.st h3{margin:6px 0}.st p{margin:0;color:var(--mut);line-height:1.5}
+#toasts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;display:grid;gap:8px;width:max-content;max-width:92vw}
+.toast{padding:12px 18px;animation:in .35s,out .4s 2.8s forwards}@keyframes out{to{opacity:0;transform:translateY(14px)}}
+/* Overlay loading dengan animasi logo */
+#ldr{position:fixed;inset:0;z-index:90;background:#12062acc;backdrop-filter:blur(10px);display:none;place-items:center;text-align:center}
+#ldr.on{display:grid}#ldr svg{width:150px;height:150px}
+.ring{transform-origin:50px 50px;animation:spin 1.6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.lens{transform-origin:50px 54px;animation:bt 1s ease-in-out infinite alternate}@keyframes bt{to{transform:scale(.7)}}
+@media(max-width:820px){.two,.edit{grid-template-columns:1fr}#cd{font-size:5rem}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="orb" style="width:220px;height:220px;left:6%;top:30%;background:#ff6fb5"></div>
+<div class="orb" style="width:160px;height:160px;right:8%;top:55%;background:#6fe7ff;animation-delay:-4s"></div>
+<div class="orb" style="width:260px;height:260px;left:45%;bottom:-80px;background:#8a5cff;animation-delay:-7s"></div>
+
+<header class="glass">
+  <div class="brand"><span id="hl"></span>PhotoBooth Studio</div>
+  <nav>
+    <button class="btn on" data-go="frame">1 Frame</button>
+    <button class="btn" data-go="photo">2 Foto</button>
+    <button class="btn" data-go="edit">3 Edit &amp; Unduh</button>
+    <button class="btn" data-go="tut">Tutorial</button>
+    <button class="btn" id="snd" title="Suara" aria-label="Suara"><i data-i="snd"></i></button>
+  </nav>
+</header>
+
+<main>
+<!-- ===== 1. PILIH FRAME ===== -->
+<section class="sec on" id="frame">
+  <h2>Pilih frame favoritmu</h2><p class="s">30 desain: 15 frame 3 foto dan 15 frame 4 foto.</p>
+  <div class="chips"><button class="btn on" data-f="0">Semua</button><button class="btn" data-f="3">3 Foto</button><button class="btn" data-f="4">4 Foto</button></div>
+  <div id="grid"></div>
+</section>
+
+<!-- ===== 2. AMBIL / UNGGAH FOTO ===== -->
+<section class="sec" id="photo">
+  <h2>Isi slot fotomu <span id="cnt"></span></h2><p class="s">Pakai kamera atau unggah dari perangkat. Slot terisi berurutan.</p>
+  <div class="two">
+    <div class="card glass">
+      <div id="camBox"><video id="vid" playsinline muted></video><div class="ph" id="camMsg">Kamera belum aktif.<br>Tekan Nyalakan kamera.</div><div id="cd"></div></div>
+      <div class="row">
+        <button class="btn" id="camOn"><i data-i="cam"></i>Nyalakan kamera</button>
+        <button class="btn" id="camSw"><i data-i="swap"></i>Depan/Belakang</button>
+        <button class="btn on" id="mir"><i data-i="mir"></i>Mirror</button>
+        <select id="timer" style="width:auto"><option value="3">Timer 3 dtk</option><option value="5">Timer 5 dtk</option><option value="0">Tanpa timer</option></select>
+      </div>
+      <div class="row"><button class="btn big" id="shoot">Jepret</button><button class="btn" id="shootAll">Jepret semua slot</button><button class="btn" id="nat"><i data-i="cam"></i>Kamera bawaan HP</button><input type="file" id="natF" accept="image/*" capture="user" hidden></div>
+    </div>
+    <div class="card glass">
+      <div class="drop" id="drop"><i data-i="img"></i>Ketuk untuk unggah foto<br><small>Boleh pilih banyak sekaligus</small></div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <div class="tiles" id="tiles"></div>
+      <div class="row"><button class="btn big" id="toEdit" disabled>Lanjut ke Edit</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3. EDIT & DOWNLOAD ===== -->
+<section class="sec" id="edit">
+  <div class="edit">
+    <div class="card glass stage"><canvas id="cv"></canvas><p class="s" style="margin:10px 0 0">Geser foto untuk mengatur posisi. Scroll atau cubit untuk zoom.</p></div>
+    <div class="card glass">
+      <b>Slot yang diedit</b><div class="chips" id="selBtns"></div>
+      <label>Zoom <span id="zv"></span></label><input type="range" id="zoom" min="-300" max="300" step="1" value="0">
+      <div class="row"><button class="btn" id="zout" aria-label="Perkecil"><i data-i="minus"></i></button><button class="btn" id="zin" aria-label="Perbesar"><i data-i="plus"></i></button><button class="btn" id="zfit"><i data-i="fit"></i>Muat penuh</button><button class="btn" id="zrst">Reset</button></div>
+      <div class="row"><button class="btn" id="rot"><i data-i="rot"></i>Putar 90°</button><button class="btn" id="flp"><i data-i="flip"></i>Flip</button><button class="btn" id="rep"><i data-i="rep"></i>Ganti</button><button class="btn" id="del"><i data-i="del"></i>Hapus</button></div>
+      <input type="file" id="repF" accept="image/*" hidden>
+      <label>Filter</label><div class="chips" id="fil"></div>
+      <button class="btn" id="fAll">Terapkan filter ke semua foto</button>
+      <label>Teks di bawah frame</label><input type="text" id="cap" maxlength="28" value="PhotoBooth Studio">
+      <div class="row"><button class="btn" id="dt"><i data-i="cal"></i>Cap tanggal: mati</button></div>
+      <div class="row"><button class="btn big" id="dlP"><i data-i="dl"></i>Unduh PNG HD</button><button class="btn" id="dlJ">Unduh JPG</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TUTORIAL ===== -->
+<section class="sec" id="tut">
+  <h2>Cara pakai</h2><p class="s">Lima langkah dari frame sampai file jadi.</p>
+  <div class="steps">
+    <div class="st glass"><div class="ic"><i data-i="film"></i></div><h3>1. Pilih frame</h3><p>Pilih tema dan jumlah foto (3 atau 4). Gunakan tombol filter 3 Foto atau 4 Foto untuk menyaring.</p></div>
+    <div class="st glass"><div class="ic"><i data-i="cam"></i></div><h3>2. Ambil atau unggah</h3><p>Nyalakan kamera, atur mirror dan timer, lalu Jepret. Atau unggah banyak foto sekaligus dari galeri.</p></div>
+    <div class="st glass"><div class="ic"><i data-i="hand"></i></div><h3>3. Atur posisi</h3><p>Di tahap Edit, geser foto, perbesar atau perkecil sesukamu (slider, tombol +/-, scroll, atau cubit). Putar 90°, flip, ganti, atau hapus per slot.</p></div>
+    <div class="st glass"><div class="ic"><i data-i="pal"></i></div><h3>4. Filter dan teks</h3><p>Pilih filter per foto atau untuk semua, tambahkan teks bawah dan cap tanggal ala kamera film.</p></div>
+    <div class="st glass"><div class="ic"><i data-i="dl"></i></div><h3>5. Unduh</h3><p>Tekan Unduh PNG HD. Hasil dirender 2x lipat resolusi dan tersimpan ke perangkatmu.</p></div>
+  </div>
+</section>
+</main>
+
+<div id="flash"></div><div id="toasts"></div>
+<div id="ldr"><div><span id="ll"></span><h2>Merender foto HD…</h2><p class="s">Sebentar ya, frame sedang dirangkai.</p></div></div>
+
+<script>
+/* ================= UTIL ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function toast(m){const d=document.createElement('div');d.className='toast glass';d.textContent=m;$('#toasts').append(d);setTimeout(()=>d.remove(),3300)}
+/* Logo animasi: kamera dengan cincin berputar dan lensa berdenyut */
+const LOGO=(sz,anim)=>`<svg viewBox="0 0 100 100" width="${sz}" height="${sz}"><defs><linearGradient id="lg${sz}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fb5"/><stop offset="1" stop-color="#6fe7ff"/></linearGradient></defs>
+<circle class="${anim?'ring':''}" cx="50" cy="50" r="46" fill="none" stroke="url(#lg${sz})" stroke-width="5" stroke-dasharray="40 16" stroke-linecap="round"/>
+<rect x="22" y="34" width="56" height="38" rx="9" fill="url(#lg${sz})"/><rect x="38" y="28" width="24" height="9" rx="3" fill="#fff"/>
+<circle class="${anim?'lens':''}" cx="50" cy="54" r="12" fill="#1a0b33" stroke="#fff" stroke-width="4"/><circle cx="46" cy="50" r="3" fill="#fff"/></svg>`;
+$('#hl').innerHTML=LOGO(34,false);$('#ll').innerHTML=LOGO(150,true);
+/* Ikon SVG (garis, mewarisi warna teks) */
+const IC={cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+swap:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+mir:'<path d="M12 3v18"/><path d="M8 7 3 12l5 5z"/><path d="m16 7 5 5-5 5z"/>',
+img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 9"/>',
+rot:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+flip:'<path d="M4 9h16M4 9l4-4M4 9l4 4M20 15H4m16 0-4-4m4 4-4 4"/>',
+rep:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',
+del:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+dl:'<path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>',
+snd:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+mute:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 6M22 9l-5 6"/>',
+film:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M4 16h16M8 3v18M16 3v18"/>',
+hand:'<path d="M12 3v18M3 12h18M12 3 9 6M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
+pal:'<path d="M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h2a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7" r="1.2"/><circle cx="16" cy="10" r="1.2"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',
+fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'};
+const ic=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+$$('i[data-i]').forEach(e=>e.innerHTML=ic(e.dataset.i));
+/* Ripple pada semua tombol */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn');if(!b)return;const r=document.createElement('span'),q=b.getBoundingClientRect();r.className='rip';r.style.left=e.clientX-q.left+'px';r.style.top=e.clientY-q.top+'px';b.append(r);setTimeout(()=>r.remove(),600)});
+/* Suara jepret/countdown (bisa di-mute) */
+let AC;function beep(f,d=.08){if(!st.sound)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+
+/* ================= DATA FRAME ================= */
+/* Layout dalam koordinat desain (W x H). cards = kartu polaroid putih. */
+const L={
+ strip3:{W:800,H:2400,t:'Strip 3 Pose',s:[[80,90,640,560],[80,690,640,560],[80,1290,640,560]]},
+ collage3:{W:1200,H:1800,t:'Kolase 3',s:[[70,70,1060,760],[70,870,510,640],[620,870,510,640]]},
+ side3:{W:1200,H:1800,t:'Sisi 3',s:[[70,70,620,1400],[730,70,400,680],[730,790,400,680]]},
+ strip4:{W:800,H:2400,t:'Strip Klasik 4',s:[[80,90,640,450],[80,580,640,450],[80,1070,640,450],[80,1560,640,450]]},
+ grid4:{W:1200,H:1800,t:'Grid 2x2',s:[[70,70,510,680],[620,70,510,680],[70,790,510,680],[620,790,510,680]]},
+ polaroid4:{W:1200,H:1800,t:'Polaroid Quartet',cards:1,s:[[110,120,460,460],[630,120,460,460],[110,780,460,460],[630,780,460,460]]}
+};
+/* n=nama, b=gradien bg, i=warna teks, a/a2=aksen, d=dekorasi, f=font */
+const T=[
+{n:'Retro Y2K',b:['#ff9de2','#7df9ff'],i:'#3b0a5e',a:'#ff2fa0',a2:'#ffffff',d:'stars',f:'Impact'},
+{n:'Minimalist Editorial',b:['#f4f1ea','#e5e0d4'],i:'#111',a:'#111',a2:'#999',d:'lines',f:'Georgia'},
+{n:'Pastel Aesthetic',b:['#ffd6e8','#d6e6ff'],i:'#6a4c93',a:'#b79ced',a2:'#ffffff',d:'clouds',f:'Trebuchet MS'},
+{n:'Cyberpunk Neon',b:['#0a0020','#1b0050'],i:'#0ff',a:'#ff2bd6',a2:'#00f0ff',d:'grid',f:'Courier New'},
+{n:'Cozy Scrapbook',b:['#ecd9b4','#d9bf92'],i:'#6b3e1b',a:'#b5651d',a2:'#f7e7c4',d:'tape',f:'Georgia'},
+{n:'Film 35mm Analog',b:['#141414','#2a2a2a'],i:'#f5a623',a:'#f5a623',a2:'#e8e8e8',d:'film',f:'Courier New'},
+{n:'Floral Botanical',b:['#eaf4e4','#cfe8d5'],i:'#2f6b40',a:'#e58fb0',a2:'#fff3a8',d:'flowers',f:'Georgia'},
+{n:'Pop Art Comic',b:['#ffe14d','#ffc933'],i:'#000',a:'#e8202a',a2:'#1f5bd8',d:'halftone',f:'Impact'},
+{n:'Luxury Gold',b:['#14110a','#2f2610'],i:'#e6c35c',a:'#d4af37',a2:'#fff1b8',d:'diamond',f:'Georgia'},
+{n:'Cute Kawaii',b:['#ffe3ef','#ffc9e0'],i:'#d6336c',a:'#ff6fa5',a2:'#fff',d:'hearts',f:'Trebuchet MS'},
+{n:'Monochrome Studio',b:['#ececec','#b9b9b9'],i:'#111',a:'#111',a2:'#fff',d:'stripes',f:'Trebuchet MS'},
+{n:'Indie Zine',b:['#f2efe6','#e8e2d0'],i:'#ff4b1f',a:'#ff4b1f',a2:'#1b1b1b',d:'scribble',f:'Courier New'},
+{n:'Ocean Breeze',b:['#bdeeff','#2aa7d6'],i:'#033c5a',a:'#0b6fa4',a2:'#ffffff',d:'waves',f:'Trebuchet MS'},
+{n:'Sunset Vibes',b:['#ff9966','#6a3093'],i:'#fff4d6',a:'#ffd166',a2:'#ff5e62',d:'sun',f:'Impact'},
+{n:'Starry Night',b:['#0b1033','#2a1b6e'],i:'#ffe9a8',a:'#ffe27a',a2:'#9fb4ff',d:'stars',f:'Georgia'}];
+/* Font tiap tema (Google Fonts) */
+const FM={'Retro Y2K':'Bungee','Minimalist Editorial':'Playfair Display','Pastel Aesthetic':'Pacifico','Cyberpunk Neon':'Orbitron','Cozy Scrapbook':'Caveat','Film 35mm Analog':'Special Elite','Floral Botanical':'Dancing Script','Pop Art Comic':'Bangers','Luxury Gold':'Cinzel','Cute Kawaii':'Fredoka','Monochrome Studio':'Archivo Black','Indie Zine':'Permanent Marker','Ocean Breeze':'Pacifico','Sunset Vibes':'Bungee','Starry Night':'Dancing Script'};
+T.forEach(t=>t.f=FM[t.n]);
+const VARW=['Playfair Display','Cinzel','Caveat','Orbitron','Dancing Script','Fredoka']; /* font variabel: pakai bobot 700 */
+const fontsReady=()=>Promise.all([...new Set(T.map(t=>t.f))].map(f=>document.fonts.load(`${VARW.includes(f)?700:400} 40px "${f}"`))).catch(()=>{});
+/* 15 tema x (1 frame 3 foto + 1 frame 4 foto) = 30 frame, layout diputar agar beragam */
+const FR=T.flatMap((t,i)=>[{t,l:['strip3','collage3','side3'][i%3],n:3},{t,l:['strip4','grid4','polaroid4'][(i+1)%3],n:4}]).map((f,i)=>({...f,id:i}));
+const FIL={natural:'none',warm:'sepia(.35) saturate(1.2) contrast(1.05) brightness(1.03)',pastel:'saturate(.8) brightness(1.12) contrast(.9)',bw:'grayscale(1) contrast(1.2)',crisp:'contrast(1.18) saturate(1.15)'};
+const FN={natural:'Natural',warm:'Warm Vintage',pastel:'Soft Pastel',bw:'B&W Film',crisp:'Crisp Studio'};
+
+/* ================= DEKORASI TEMA ================= */
+const spark=(c,x,y,r)=>{c.beginPath();c.moveTo(x,y-r);c.quadraticCurveTo(x,y,x+r,y);c.quadraticCurveTo(x,y,x,y+r);c.quadraticCurveTo(x,y,x-r,y);c.quadraticCurveTo(x,y,x,y-r);c.fill()};
+const heart=(c,x,y,s)=>{c.beginPath();c.moveTo(x,y+s*.3);c.bezierCurveTo(x-s,y-s*.5,x-s*.3,y-s,x,y-s*.35);c.bezierCurveTo(x+s*.3,y-s,x+s,y-s*.5,x,y+s*.3);c.fill()};
+function flower(c,x,y,r,p,m){for(let k=0;k<5;k++){c.beginPath();c.arc(x+Math.cos(k*1.2566)*r,y+Math.sin(k*1.2566)*r,r*.8,0,7);c.fillStyle=p;c.fill()}c.beginPath();c.arc(x,y,r*.6,0,7);c.fillStyle=m;c.fill()}
+function deco(c,W,H,t){
+ const R=rng(t.n.length*97+W),A=t.a,B=t.a2,I=t.i,d=t.d,rx=()=>R()*W,ry=()=>R()*H;c.save();
+ if(d==='stars'){for(let i=0;i<70;i++){c.fillStyle=i%3?A:B;c.globalAlpha=.4+R()*.6;spark(c,rx(),ry(),8+R()*22)}}
+ if(d==='lines'){c.strokeStyle=I;c.globalAlpha=.13;c.lineWidth=2;for(let y=40;y<H;y+=48){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}}
+ if(d==='clouds'){c.fillStyle=B;c.globalAlpha=.7;for(let i=0;i<16;i++){const x=rx(),y=ry();[0,28,56].forEach((o,k)=>{c.beginPath();c.arc(x+o,y-(k==1?14:0),24+k%2*8,0,7);c.fill()})}}
+ if(d==='grid'){c.strokeStyle=A;c.globalAlpha=.3;c.lineWidth=2;c.shadowColor=A;c.shadowBlur=10;for(let x=0;x<W;x+=70){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=0;y<H;y+=70){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}c.strokeStyle=B;c.globalAlpha=.5;c.strokeRect(34,34,W-68,H-68)}
+ if(d==='tape'){for(let i=0;i<26;i++){c.save();c.translate(rx(),ry());c.rotate(R()*3);c.fillStyle=i%2?A:B;c.globalAlpha=.5;c.fillRect(-60,-18,120,36);c.restore()}}
+ if(d==='film'){c.fillStyle=B;c.globalAlpha=.85;for(let y=30;y<H;y+=64){c.fillRect(24,y,22,34);c.fillRect(W-46,y,22,34)}}
+ if(d==='flowers'){for(let i=0;i<42;i++){c.globalAlpha=.85;flower(c,rx(),ry(),9+R()*14,i%2?A:B,'#ffb703')}}
+ if(d==='halftone'){c.fillStyle=A;c.globalAlpha=.4;for(let x=22;x<W;x+=44)for(let y=22;y<H;y+=44){c.beginPath();c.arc(x,y,3+y/H*16,0,7);c.fill()}}
+ if(d==='diamond'){c.strokeStyle=A;c.globalAlpha=.3;c.lineWidth=2;for(let k=-H;k<W+H;k+=80){c.beginPath();c.moveTo(k,0);c.lineTo(k+H,H);c.moveTo(k,H);c.lineTo(k+H,0);c.stroke()}c.fillStyle=B;c.globalAlpha=.8;for(let i=0;i<30;i++)spark(c,rx(),ry(),6+R()*12)}
+ if(d==='hearts'){for(let i=0;i<44;i++){c.fillStyle=i%2?A:B;c.globalAlpha=.65;heart(c,rx(),ry(),14+R()*26)}}
+ if(d==='stripes'){c.strokeStyle=I;c.globalAlpha=.08;c.lineWidth=24;for(let x=-H;x<W;x+=60){c.beginPath();c.moveTo(x,0);c.lineTo(x+H,H);c.stroke()}}
+ if(d==='scribble'){c.strokeStyle=A;c.lineWidth=6;c.lineCap='round';for(let i=0;i<30;i++){const x=rx(),y=ry(),s=10+R()*16;c.globalAlpha=.7;c.beginPath();if(i%3){c.moveTo(x-s,y-s);c.lineTo(x+s,y+s);c.moveTo(x+s,y-s);c.lineTo(x-s,y+s)}else{c.moveTo(x-40,y);for(let k=1;k<=6;k++)c.lineTo(x-40+k*13,y+(k%2?-10:10))}c.stroke()}}
+ if(d==='waves'){c.strokeStyle=B;c.globalAlpha=.55;c.lineWidth=6;for(let y=30;y<H;y+=70){c.beginPath();for(let x=0;x<=W;x+=20)c.lineTo(x,y+Math.sin(x/60+y)*14);c.stroke()}}
+ if(d==='sun'){c.translate(W/2,H*.86);c.strokeStyle=B;c.lineWidth=10;c.globalAlpha=.35;for(let r=300;r<1900;r+=130){c.beginPath();c.arc(0,0,r,0,7);c.stroke()}c.fillStyle=A;c.globalAlpha=.55;c.beginPath();c.arc(0,0,260,0,7);c.fill()}
+ c.restore()}
+
+/* ================= RENDER ================= */
+/* Gambar satu foto ke slot: cover-fit + zoom + pan + rotasi + flip + filter */
+function drawPhoto(c,p,x,y,w,h,bg){
+ const odd=p.rot%2,iw=odd?p.img.height:p.img.width,ih=odd?p.img.width:p.img.height,sc=Math.max(w/iw,h/ih)*p.zoom;
+ const mx=Math.abs(iw*sc-w)/2/w,my=Math.abs(ih*sc-h)/2/h; /* foto besar: tetap menutupi slot; foto kecil: tetap di dalam slot */p.tx=cl(p.tx,-mx,mx);p.ty=cl(p.ty,-my,my); /* jaga foto tetap menutupi slot */
+ c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.fillStyle=bg||'#222';c.fillRect(x,y,w,h);c.filter=FIL[p.f]||'none';
+ c.translate(x+w/2+p.tx*w,y+h/2+p.ty*h);c.scale(p.flip?-sc:sc,sc);c.rotate(p.rot*Math.PI/2);c.drawImage(p.img,-p.img.width/2,-p.img.height/2);c.restore()}
+/* Render frame penuh. o: k=skala, ph=placeholder, sel=slot terpilih, cap, date */
+function render(c,fr,S,o){
+ const {W,H,s,cards}=L[fr.l],t=fr.t;c.setTransform(o.k,0,0,o.k,0,0);
+ const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,t.b[0]);g.addColorStop(1,t.b[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
+ deco(c,W,H,t);c.strokeStyle=t.a;c.lineWidth=8;c.strokeRect(16,16,W-32,H-32);
+ s.forEach(([x,y,w,h],i)=>{
+  if(cards){c.save();c.shadowColor='#0006';c.shadowBlur=24;c.shadowOffsetY=8;c.fillStyle='#fffdf7';c.fillRect(x-30,y-30,w+60,h+140);c.restore()}
+  const p=S[i];
+  if(p&&p.img)drawPhoto(c,p,x,y,w,h,cards?'#eee':t.b[1]);else{c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x,y,w,h);if(o.ph){c.fillStyle='#fff';c.font='bold 90px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,x+w/2,y+h/2)}}
+  c.strokeStyle=cards?'#ddd':t.a;c.lineWidth=cards?4:8;c.strokeRect(x,y,w,h);
+  if(o.sel===i){c.strokeStyle='#ffd86f';c.lineWidth=10;c.setLineDash([30,18]);c.strokeRect(x+6,y+6,w-12,h-12);c.setLineDash([])}});
+ /* Area margin bawah: teks & cap tanggal (tidak menutupi foto) */
+ c.textAlign='center';c.textBaseline='middle';
+ if(o.cap){c.fillStyle=t.i;const wt=VARW.includes(t.f)?700:400;let fs=W>1000?78:64;do{c.font=`${wt} ${fs}px "${t.f}",sans-serif`;fs-=4}while(c.measureText(o.cap).width>W-150&&fs>18);c.fillText(o.cap,W/2,H-(cards?190:150))}
+ if(o.date){const d=new Date(),z=n=>String(n).padStart(2,'0');c.fillStyle='#ff9a2e';c.shadowColor='#ff9a2e';c.shadowBlur=10;c.font='bold 42px "Courier New",monospace';c.fillText(`${z(d.getDate())} ${z(d.getMonth()+1)} '${String(d.getFullYear()).slice(2)}`,W/2,H-(cards?100:70));c.shadowBlur=0}}
+
+/* ================= STATE & NAVIGASI ================= */
+const st={f:null,slots:[],sel:0,mirror:true,facing:'user',stream:null,sound:true,date:false,cap:'PhotoBooth Studio',rep:-1};
+const filled=()=>st.slots.filter(Boolean).length;
+function go(n){
+ if(n==='photo'&&!st.f){toast('Pilih frame dulu ya');n='frame'}
+ if(n==='edit'&&(!st.f||filled()<st.f.n)){toast('Lengkapi semua slot foto dulu');n=st.f?'photo':'frame'}
+ if(n!=='photo')stopCam();
+ $$('.sec').forEach(s=>s.classList.toggle('on',s.id===n));
+ $$('nav [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===n));
+ if(n==='edit'){st.sel=cl(st.sel,0,st.f.n-1);buildEdit();draw()}if(n==='photo')syncPhoto();scrollTo({top:0,behavior:'smooth'})}
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('#snd').onclick=e=>{st.sound=!st.sound;e.currentTarget.innerHTML=ic(st.sound?'snd':'mute')};
+
+/* ================= PILIH FRAME ================= */
+const grid=$('#grid');
+FR.forEach(f=>{const d=document.createElement('div'),cv=document.createElement('canvas'),{W,H}=L[f.l];d.className='fr glass';d.dataset.n=f.n;cv.width=140;cv.height=Math.round(140*H/W);
+ d._cv=cv;d._f=f;render(cv.getContext('2d'),f,[],{k:140/W,ph:true,cap:'PhotoBooth'});d.append(cv,`${f.t.n}`,document.createElement('br'),`${L[f.l].t}`);
+ d.onclick=()=>{st.f=f;const old=st.slots;st.slots=Array.from({length:f.n},(_,i)=>old[i]||null);if(old.slice(f.n).some(Boolean))toast('Beberapa foto lebih dari slot dan dilepas');
+  $$('.fr').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');toast('Frame '+f.t.n+' dipilih');go('photo')};grid.append(d)});
+$$('[data-f]').forEach(b=>b.onclick=()=>{$$('[data-f]').forEach(x=>x.classList.toggle('on',x===b));$$('.fr').forEach(d=>d.style.display=b.dataset.f==='0'||d.dataset.n===b.dataset.f?'':'none')});
+
+fontsReady().then(()=>{$$('.fr').forEach(d=>render(d._cv.getContext('2d'),d._f,[],{k:140/L[d._f.l].W,ph:true,cap:'PhotoBooth'}));draw()});
+/* ================= FOTO: KAMERA & UNGGAH ================= */
+const vid=$('#vid'),cd=$('#cd');let busy=false;
+const newSlot=img=>({img,zoom:1,tx:0,ty:0,rot:0,flip:false,f:'natural'});
+function addPhoto(img){
+ let i=st.rep>=0?st.rep:st.slots.indexOf(null);st.rep=-1;
+ if(i<0){toast('Semua slot sudah terisi');return false}
+ st.slots[i]=newSlot(img);syncPhoto();toast('Foto masuk slot '+(i+1));
+ if(!st.slots.includes(null)){toast('Slot penuh. Masuk ke mode edit…');setTimeout(()=>go('edit'),900)}return true}
+function syncPhoto(){
+ if(!st.f)return;$('#cnt').textContent=`(${filled()}/${st.f.n})`;const tl=$('#tiles');tl.innerHTML='';
+ st.slots.forEach((p,i)=>{const d=document.createElement('div');d.className='tile';if(p){d.innerHTML=`<img src="${p.img.src}" alt="">`;const x=document.createElement('b');x.innerHTML=ic('x');x.onclick=()=>{st.slots[i]=null;syncPhoto()};d.append(x)}else d.textContent=i+1;tl.append(d)});
+ $('#toEdit').disabled=filled()<st.f.n}
+$('#toEdit').onclick=()=>go('edit');
+const loadFiles=fs=>Promise.all([...fs].map(f=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=URL.createObjectURL(f)}))).then(a=>a.filter(Boolean).forEach(addPhoto));
+$('#drop').onclick=()=>{if(!st.f)return go('frame');$('#file').click()};
+$('#file').onchange=e=>{loadFiles(e.target.files);e.target.value=''};
+$('#drop').ondragover=e=>e.preventDefault();$('#drop').ondrop=e=>{e.preventDefault();loadFiles(e.dataTransfer.files)};
+async function startCam(){
+ stopCam();
+ try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:'NoAPI'};st.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:st.facing},width:{ideal:1280},height:{ideal:960}},audio:false});
+  vid.srcObject=st.stream;await vid.play();$('#camBox').classList.add('on');vid.classList.toggle('mir',st.mirror)}
+ catch(e){camFail(e)}}
+function camFail(e){const n=e&&e.name,m=(n==='NotAllowedError'||n==='SecurityError'||n==='NoAPI')?'Akses kamera diblokir di jendela ini. Buka halaman di tab penuh lalu izinkan kamera, atau pakai tombol Kamera bawaan HP.':n==='NotFoundError'?'Perangkat tidak punya kamera. Pakai unggah foto.':'Kamera gagal dinyalakan. Coba lagi atau pakai Kamera bawaan HP.';$('#camMsg').textContent=m;toast(m)}
+function stopCam(){if(st.stream){st.stream.getTracks().forEach(t=>t.stop());st.stream=null}$('#camBox').classList.remove('on')}
+$('#camOn').onclick=startCam;
+/* Cadangan: kamera bawaan perangkat lewat input capture (tidak butuh izin getUserMedia) */
+$('#nat').onclick=()=>{if(!st.f)return go('frame');$('#natF').click()};
+$('#natF').onchange=e=>{loadFiles(e.target.files);e.target.value=''};
+$('#camSw').onclick=()=>{st.facing=st.facing==='user'?'environment':'user';st.mirror=st.facing==='user';$('#mir').classList.toggle('on',st.mirror);if(st.stream)startCam()};
+$('#mir').onclick=e=>{st.mirror=!st.mirror;e.currentTarget.classList.toggle('on',st.mirror);vid.classList.toggle('mir',st.mirror)};
+function flash(){const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+async function shoot(){
+ if(!st.stream)return toast('Nyalakan kamera dulu'),false;if(busy||!st.f)return false;busy=true;
+ for(let n=+$('#timer').value;n>0;n--){cd.textContent=n;cd.classList.remove('pop');void cd.offsetWidth;cd.classList.add('pop');beep(600);await sleep(1000)}
+ cd.textContent='';flash();beep(1100,.15);
+ const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;const x=c.getContext('2d');
+ if(st.mirror){x.translate(c.width,0);x.scale(-1,1)} /* hasil jepret sama dengan preview mirror */
+ x.drawImage(vid,0,0);const im=new Image();await new Promise(r=>{im.onload=r;im.src=c.toDataURL('image/jpeg',.92)});busy=false;return addPhoto(im)}
+$('#shoot').onclick=shoot;
+$('#shootAll').onclick=async()=>{while(st.stream&&st.slots.includes(null)){if(!await shoot())break;await sleep(900)}};
+
+/* ================= EDIT ================= */
+const cv=$('#cv');
+function buildEdit(){
+ const {W,H}=L[st.f.l];cv.width=W*.5;cv.height=H*.5;
+ $('#selBtns').innerHTML='';st.slots.forEach((_,i)=>{const b=document.createElement('button');b.className='btn';b.textContent='Slot '+(i+1);b.onclick=()=>{st.sel=i;sync()};$('#selBtns').append(b)});
+ $('#fil').innerHTML='';Object.keys(FIL).forEach(k=>{const b=document.createElement('button');b.className='btn';b.dataset.k=k;b.textContent=FN[k];b.onclick=()=>{st.slots[st.sel].f=k;sync()};$('#fil').append(b)});sync()}
+function sync(){const p=st.slots[st.sel];if(!p)return;
+ $$('#selBtns .btn').forEach((b,i)=>b.classList.toggle('on',i===st.sel));$$('#fil .btn').forEach(b=>b.classList.toggle('on',b.dataset.k===p.f));
+ $('#zoom').value=Math.round(Math.log(p.zoom)*100);$('#zv').textContent=p.zoom.toFixed(2)+'x';draw()}
+function draw(){if(st.f&&cv.width)render(cv.getContext('2d'),st.f,st.slots,{k:.5,sel:st.sel,cap:st.cap,date:st.date})}
+$('#zoom').oninput=e=>{st.slots[st.sel].zoom=Math.exp(e.target.value/100);sync()}; /* slider skala log: 0.05x-20x */
+const zoomBy=f=>{const p=st.slots[st.sel];p.zoom=Math.max(.001,p.zoom*f);sync()}; /* tombol, scroll, cubit: tanpa batas atas */
+$('#rot').onclick=()=>{const p=st.slots[st.sel];p.rot=(p.rot+1)%4;p.tx=p.ty=0;sync()};
+$('#flp').onclick=()=>{const p=st.slots[st.sel];p.flip=!p.flip;sync()};
+$('#zin').onclick=()=>zoomBy(1.2);$('#zout').onclick=()=>zoomBy(1/1.2);
+$('#zrst').onclick=()=>{const p=st.slots[st.sel];p.zoom=1;p.tx=p.ty=0;sync()};
+$('#zfit').onclick=()=>{const p=st.slots[st.sel],[,,w,h]=L[st.f.l].s[st.sel],o=p.rot%2,iw=o?p.img.height:p.img.width,ih=o?p.img.width:p.img.height;p.zoom=Math.min(w/iw,h/ih)/Math.max(w/iw,h/ih);p.tx=p.ty=0;sync()};
+$('#fAll').onclick=()=>{const k=st.slots[st.sel].f;st.slots.forEach(p=>p.f=k);sync();toast('Filter diterapkan ke semua foto')};
+$('#del').onclick=()=>{st.slots[st.sel]=null;toast('Foto dihapus. Isi lagi slot ini.');go('photo')};
+$('#rep').onclick=()=>$('#repF').click();
+$('#repF').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image();im.onload=()=>{st.slots[st.sel]=newSlot(im);sync();toast('Foto diganti')};im.src=URL.createObjectURL(f)};
+$('#cap').oninput=e=>{st.cap=e.target.value;draw()};
+$('#dt').onclick=e=>{st.date=!st.date;e.currentTarget.innerHTML=ic('cal')+'Cap tanggal: '+(st.date?'nyala':'mati');e.currentTarget.classList.toggle('on',st.date);draw()};
+/* Drag (pan), scroll & pinch (zoom) di canvas */
+const pts=new Map();let drag=null,pinch=0;
+const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+function hit(e){const r=cv.getBoundingClientRect(),{W,H,s}=L[st.f.l],x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;return s.findIndex(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);
+ if(pts.size===1){const i=hit(e);if(i>=0){st.sel=i;drag={x:e.clientX,y:e.clientY};sync()}}else if(pts.size===2){pinch=dist();drag=null}};
+cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e);
+ if(pts.size===2){const d=dist();zoomBy(d/pinch);pinch=d}
+ else if(drag){const p=st.slots[st.sel],r=cv.getBoundingClientRect(),[,,w,h]=L[st.f.l].s[st.sel],k=L[st.f.l].W/r.width;
+  p.tx+=(e.clientX-drag.x)*k/w;p.ty+=(e.clientY-drag.y)*k/h;drag.x=e.clientX;drag.y=e.clientY;draw()}};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);drag=null};
+cv.onwheel=e=>{e.preventDefault();zoomBy(cl(Math.exp(-e.deltaY*.0015),.5,2))};
+
+/* ================= EXPORT HD ================= */
+/* Simpan file lewat capability downloads (unduhan biasa diblokir di halaman terbit) */
+async function saveFile(blob,name){
+ try{const dl=window.claude&&await claude.use('downloads');
+  if(dl){await dl.save({filename:name,data:blob});return true}}
+ catch(e){const c=e&&e.code;
+  if(c==='declined'){toast('Unduhan dibatalkan');return false}
+  if(c==='host_unavailable'){toast('Aplikasi ini belum bisa menyimpan file. Buka di browser.');return false}
+  if(c==='rate_limited'){toast('Tunggu sebentar lalu coba lagi');return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();return true}
+async function download(type){
+ if(busy)return;busy=true;$('#ldr').classList.add('on');await sleep(80);await fontsReady();
+ try{const {W,H}=L[st.f.l],k=2,c=document.createElement('canvas');c.width=W*k;c.height=H*k; /* 2x resolusi = HD */
+  render(c.getContext('2d'),st.f,st.slots,{k,cap:st.cap,date:st.date});
+  const blob=await new Promise(r=>c.toBlob(r,type==='jpg'?'image/jpeg':'image/png',.95));
+  await sleep(1800); /* beri waktu animasi logo tampil mulus */
+  $('#ldr').classList.remove('on');const ok=await saveFile(blob,`photobooth-${Date.now()}.${type}`);
+  ok&&toast('Selesai! Gambar tersimpan.');ok&&beep(900,.2)}
+ catch(e){toast('Gagal merender gambar. Coba lagi.')}
+ $('#ldr').classList.remove('on');busy=false}
+$('#dlP').onclick=()=>download('png');$('#dlJ').onclick=()=>download('jpg');
+</script>
+</body>
+</html>
